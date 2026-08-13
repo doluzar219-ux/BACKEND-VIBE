@@ -1,0 +1,27 @@
+{
+  "name": "vibe-shield",
+  "version": "1.0.0",
+  "description": "Vibe Shield — regex-based static analysis backend with Express + multer. Scans uploaded/pasted source for vulnerabilities and returns a graded triage report.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "security",
+    "static-analysis",
+    "sast",
+    "vulnerability",
+    "express",
+    "multer"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.1.0",
+    "express": "^4.21.2",
+    "mongoose": "^8.8.0",
+    "multer": "^2.0.0"
+  }
+}

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vibe Shield — Secure Code Intelligence</title>
+    <meta
+      name="description"
+      content="Vibe Shield scans source code line-by-line for security vulnerabilities and keeps a persistent Scan History."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              void: "#07070a",
+              surface: "#0b0b10",
+              panel: "#101017",
+              elevated: "#15151d",
+              line: "#1f1f29",
+              ink: "#ededf1",
+              mute: "#9a9aa6",
+              faint: "#5b5b68",
+              accent: "#5eead4",
+              accent2: "#34d399",
+              crit: "#fb7185",
+              high: "#fb923c",
+              med: "#facc15",
+              low: "#60a5fa",
+            },
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ['"Space Grotesk"', "Inter", "sans-serif"],
+              mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen bg-void font-sans text-ink antialiased">
+    <!-- ───────────────────────── NAV ───────────────────────── -->
+    <header class="no-print sticky top-0 z-40 border-b border-line/70 bg-void/80 backdrop-blur-xl">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <button onclick="vs.showScan()" class="flex items-center gap-2.5">
+          <span class="grid h-9 w-9 place-items-center rounded-xl border border-line bg-panel text-accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+              <path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8 7.5 10 4.3-2 7.5-5.4 7.5-10v-6L12 2.5Z" />
+              <path d="M9 12.2 11 14.2 15.2 10" />
+            </svg>
+          </span>
+          <span class="font-display text-[1.05rem] font-semibold tracking-tight">Vibe Shield</span>
+        </button>
+
+        <nav class="flex items-center gap-1 rounded-xl border border-line bg-panel p-1">
+          <button id="tab-scan" onclick="vs.showScan()" class="nav-tab rounded-lg px-4 py-1.5 text-sm transition-colors">Scan</button>
+          <button id="tab-history" onclick="vs.showHistory()" class="nav-tab flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm transition-colors">
+            History <span id="hist-count" class="mono rounded-md bg-elevated px-1.5 text-[0.65rem] text-faint">0</span>
+          </button>
+        </nav>
+
+        <div class="hidden items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-[0.7rem] text-mute sm:flex">
+          <span class="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-accent2"></span>
+          Operational
+        </div>
+      </div>
+    </header>
+
+    <main id="app">
+      <!-- ═════════════════════════ SCAN VIEW ═════════════════════════ -->
+      <section id="view-scan">
+        <!-- HERO -->
+        <section class="relative overflow-hidden">
+          <div class="bg-grid pointer-events-none absolute inset-0"></div>
+          <div class="glow pointer-events-none absolute inset-x-0 top-0 h-[420px]"></div>
+          <div class="relative mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-24">
+            <div class="mx-auto max-w-3xl text-center">
+              <span class="eyebrow inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-accent/80">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+                Secure Code Intelligence
+              </span>
+              <h1 class="font-display mt-7 text-[clamp(2.75rem,8vw,5rem)] font-bold leading-[0.95] tracking-tight">
+                Vibe Shield
+              </h1>
+              <p class="mx-auto mt-6 max-w-2xl font-display text-lg leading-relaxed text-mute sm:text-xl">
+                Security is not a feature, it is the foundation. Vibe Shield reads your code
+                line-by-line, then remembers every scan so you can track your security posture over time.
+              </p>
+              <div class="mx-auto mt-8 flex max-w-md items-center justify-center gap-5 text-xs text-faint">
+                <span>Ephemeral input</span><span>·</span><span>Persistent history</span><span>·</span><span>Open rule engine</span>
+              </div>
+            </div>
+
+            <!-- UPLOAD ZONE -->
+            <div id="upload" class="mx-auto mt-10 max-w-2xl"></div>
+          </div>
+        </section>
+
+        <!-- SCANNER -->
+        <div id="scanner" class="hidden mx-auto max-w-3xl px-5 py-12">
+          <div class="mb-6 text-center fade-up">
+            <p class="eyebrow text-accent/80">Live inspection</p>
+            <h2 class="font-display mt-3 text-2xl font-semibold tracking-tight">Scanning line-by-line</h2>
+            <p class="mt-2 text-sm text-mute">Every token is matched against 35 vulnerability signatures.</p>
+          </div>
+          <div class="panel scanline overflow-hidden rounded-2xl shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] fade-up">
+            <div class="flex items-center justify-between border-b border-line/70 bg-panel/60 px-4 py-2.5">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/70"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]/70"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]/70"></span>
+                <span class="mono ml-2 text-xs text-faint">vibe-shield — live scan</span>
+              </div>
+              <span id="scanner-state" class="mono flex items-center gap-1.5 text-xs text-accent">
+                <span class="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-accent"></span> running
+              </span>
+            </div>
+            <div class="h-[320px] overflow-hidden p-4">
+              <pre id="scanner-feed" class="term-feed mono text-[0.8rem] leading-[1.7]"></pre>
+              <span class="term-cursor">▍</span>
+            </div>
+            <div class="border-t border-line/70 px-4 py-3">
+              <div class="mb-1.5 flex items-center justify-between">
+                <span id="scanner-meta" class="mono text-[0.68rem] text-faint">inspecting…</span>
+                <span id="scanner-pct" class="mono text-[0.68rem] text-mute">0%</span>
+              </div>
+              <div class="h-1.5 overflow-hidden rounded-full bg-line">
+                <div id="scanner-progress" class="h-full rounded-full bg-accent" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORT -->
+        <div id="report" class="hidden"></div>
+
+        <!-- CAPABILITIES -->
+        <section id="capabilities" class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <div class="max-w-2xl">
+            <p class="eyebrow text-accent/80">Capabilities</p>
+            <h2 class="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">One surface for the whole security lifecycle</h2>
+            <p class="mt-4 text-[0.95rem] leading-relaxed text-mute">From static analysis to a persistent audit trail, Vibe Shield turns source into a clear, actionable posture.</p>
+          </div>
+          <div id="cap-grid" class="stagger mt-10 grid gap-4 sm:grid-cols-2"></div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="border-y border-line/60 bg-surface/40">
+          <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+            <p class="eyebrow text-accent/80">How it works</p>
+            <div class="mt-8 grid gap-8 sm:grid-cols-3">
+              <div><span class="font-display text-4xl font-semibold text-line">01</span><h3 class="font-display mt-3 text-lg font-semibold">Upload or paste</h3><p class="mt-2 text-sm leading-relaxed text-mute">Drop a file or paste a snippet. The temp file is deleted after scanning.</p></div>
+              <div><span class="font-display text-4xl font-semibold text-line">02</span><h3 class="font-display mt-3 text-lg font-semibold">Scan line-by-line</h3><p class="mt-2 text-sm leading-relaxed text-mute">The rule engine inspects each token against dozens of vulnerability signatures.</p></div>
+              <div><span class="font-display text-4xl font-semibold text-line">03</span><h3 class="font-display mt-3 text-lg font-semibold">Triage, fix &amp; remember</h3><p class="mt-2 text-sm leading-relaxed text-mute">Get a graded score, copy-pasteable fixes, and a saved entry in Scan History.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- INTEGRATE -->
+        <section id="integrate" class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <p class="eyebrow text-accent/80">CI/CD integration</p>
+          <h2 class="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Ship security into every commit</h2>
+          <div class="mt-8 grid gap-6 lg:grid-cols-2">
+            <div class="panel overflow-hidden rounded-2xl">
+              <div class="border-b border-line/70 bg-panel/50 px-4 py-2.5"><span class="mono text-xs text-faint">.github/workflows/vibe-shield.yml</span></div>
+              <pre class="mono overflow-auto p-4 text-[0.78rem] leading-relaxed text-mute"><span class="text-faint"># Block merges on critical/high issues</span>
+name: Vibe Shield
+on: [push, pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx vibe-shield scan ./src \
+            --fail-on critical,high \
+            --token $&#123;&#123; secrets.VIBESHIELD_TOKEN &#125;&#125;</pre>
+            </div>
+            <div class="flex flex-col justify-center gap-4">
+              <p class="text-[0.95rem] leading-relaxed text-mute">One command scans a directory, fails the build on high-severity issues, and streams findings to your dashboard. Wire it into GitHub Actions, GitLab CI, or any shell step.</p>
+              <div class="flex items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3">
+                <span class="eyebrow">Token</span>
+                <code class="mono flex-1 truncate text-sm text-mute">vs_live_8f2a9c4e1b7d6035a1e9</code>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MANIFESTO -->
+        <section id="manifesto" class="mx-auto max-w-4xl px-5 py-20 sm:px-8">
+          <blockquote class="font-display text-2xl leading-relaxed text-ink/90 sm:text-3xl">
+            &ldquo;The safest system is the one that assumes it has already been breached.&rdquo;
+          </blockquote>
+          <p class="eyebrow mt-4">Defense in Depth</p>
+        </section>
+      </section>
+
+      <!-- ═════════════════════════ HISTORY VIEW ═════════════════════════ -->
+      <section id="view-history" class="hidden mx-auto max-w-5xl px-5 py-12 sm:px-8">
+        <div class="flex items-end justify-between border-b border-line pb-6">
+          <div>
+            <p class="eyebrow text-accent/80">Audit trail</p>
+            <h1 class="font-display mt-2 text-3xl font-semibold tracking-tight">Scan History</h1>
+            <p class="mt-2 text-sm text-mute">Every report is saved to MongoDB. Click any entry to reopen the full triage.</p>
+          </div>
+          <button onclick="vs.loadHistory()" class="btn-ghost no-print">Refresh</button>
+        </div>
+        <div id="history-list" class="mt-6 space-y-3"></div>
+        <div id="history-empty" class="hidden flex-col items-center gap-3 rounded-2xl border border-line bg-panel/40 px-6 py-16 text-center">
+          <span class="grid h-12 w-12 place-items-center rounded-2xl border border-line bg-surface text-faint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <p id="empty-title" class="font-display text-lg font-semibold">No scans yet</p>
+          <p class="max-w-sm text-sm text-mute">Run your first scan and it will appear here, saved and ready to revisit.</p>
+          <button onclick="vs.showScan()" class="btn-accent no-print mt-1">Run a scan</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ───────────────────────── MODAL ───────────────────────── -->
+    <div id="modal" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:p-8">
+      <div class="panel relative my-4 w-full max-w-4xl rounded-2xl">
+        <div class="no-print sticky top-0 z-10 flex items-center justify-between border-b border-line/70 bg-panel/95 px-5 py-3 backdrop-blur">
+          <span class="eyebrow text-accent/80">Saved report</span>
+          <button onclick="vs.closeModal()" class="grid h-8 w-8 place-items-center rounded-lg border border-line text-mute transition-colors hover:text-ink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div id="modal-body" class="max-h-[80vh] overflow-y-auto p-2"></div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────── FOOTER ───────────────────────── -->
+    <footer class="border-t border-line/70 bg-surface/40">
+      <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        <p class="text-sm italic text-faint">&ldquo;Complexity is the enemy of security.&rdquo;</p>
+        <p class="mt-6 text-xs text-faint">Vibe Shield · MongoDB-backed Scan History · Built with care</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
